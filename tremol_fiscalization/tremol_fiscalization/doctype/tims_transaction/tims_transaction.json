@@ -1,0 +1,503 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:unique_key",
+ "creation": "2026-12-14 17:02:12.831470",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "unique_key",
+  "unique_key",
+  "transaction_type",
+  "transaction_type",
+  "status",
+  "sales_invoice",
+  "stage",
+  "company",
+  "section_break_invoice",
+  "customer",
+  "sales_invoice",
+  "device",
+  "company",
+  "trader_reference",
+  "customer",
+  "original_invoice",
+  "device",
+  "original_cu_invoice_number",
+  "trader_reference",
+  "original_serial_number",
+  "column_break_invoice",
+  "storno_reason",
+  "original_invoice",
+  "cu_invoice_number",
+  "original_cu_invoice_number",
+  "cu_serial_number",
+  "original_serial_number",
+  "rin",
+  "storno_reason",
+  "fiscal_datetime",
+  "section_break_fiscal",
+  "qr_code",
+  "cu_invoice_number",
+  "attempt_count",
+  "cu_serial_number",
+  "last_attempt_at",
+  "rin",
+  "last_error",
+  "fiscal_datetime",
+  "reconciliation_status",
+  "qr_code",
+  "claimed_by",
+  "section_break_attempts",
+  "claimed_at",
+  "attempt_count",
+  "completed_at",
+  "last_attempt_at",
+  "response_payload",
+  "last_error",
+  "notes",
+  "column_break_attempts",
+  "reconciliation_status",
+  "claimed_by",
+  "claimed_at",
+  "completed_at",
+  "section_break_payload",
+  "request_payload",
+  "response_payload",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "unique_key",
+   "fieldtype": "Data",
+   "label": "Unique Key",
+   "read_only": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "unique_key",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Unique Key",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "transaction_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Transaction Type",
+   "options": "Invoice\nCredit Note",
+   "reqd": 1
+  },
+  {
+   "fieldname": "transaction_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Transaction Type",
+   "options": "\nInvoice\nCredit Note",
+   "reqd": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Pending\nProcessing\nSuccess\nFailed\nUncertain\nReconciliation Required",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sales Invoice",
+   "options": "Sales Invoice"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "stage",
+   "fieldtype": "Select",
+   "label": "Stage",
+   "options": "Pending\nProcessing\nDevice Command Sent\nAwaiting Result\nConfirmed Success\nConfirmed Failure\nUnknown Result"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "section_break_invoice",
+   "fieldtype": "Section Break",
+   "label": "Invoice"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sales Invoice",
+   "options": "Sales Invoice",
+   "reqd": 1
+  },
+  {
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Device",
+   "options": "Tremol TIM Device"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trader_reference",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Trader Reference"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_invoice",
+   "fieldtype": "Link",
+   "label": "Original Invoice",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "label": "Device",
+   "options": "Tremol TIM Device",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_cu_invoice_number",
+   "fieldtype": "Data",
+   "label": "Original CU Invoice Number"
+  },
+  {
+   "fieldname": "trader_reference",
+   "fieldtype": "Data",
+   "label": "Trader Reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_serial_number",
+   "fieldtype": "Data",
+   "label": "Original Serial Number"
+  },
+  {
+   "fieldname": "column_break_invoice",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "storno_reason",
+   "fieldtype": "Data",
+   "label": "Storno Reason"
+  },
+  {
+   "fieldname": "original_invoice",
+   "fieldtype": "Link",
+   "label": "Original Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cu_invoice_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CU Invoice Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_cu_invoice_number",
+   "fieldtype": "Data",
+   "label": "Original CU Invoice Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cu_serial_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "CU Serial Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_serial_number",
+   "fieldtype": "Data",
+   "label": "Original Serial Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rin",
+   "fieldtype": "Data",
+   "label": "Related Invoice Number (RIN)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "storno_reason",
+   "fieldtype": "Data",
+   "label": "Storno Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fiscal_datetime",
+   "fieldtype": "Datetime",
+   "label": "Fiscal Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_fiscal",
+   "fieldtype": "Section Break",
+   "label": "Fiscal Result"
+  },
+  {
+   "fieldname": "qr_code",
+   "fieldtype": "Data",
+   "label": "QR Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cu_invoice_number",
+   "fieldtype": "Data",
+   "label": "CU Invoice Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attempt_count",
+   "fieldtype": "Int",
+   "label": "Attempt Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cu_serial_number",
+   "fieldtype": "Data",
+   "label": "CU Serial Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_attempt_at",
+   "fieldtype": "Datetime",
+   "label": "Last Attempt At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rin",
+   "fieldtype": "Data",
+   "label": "RIN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fiscal_datetime",
+   "fieldtype": "Datetime",
+   "label": "Fiscal Datetime",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconciliation_status",
+   "fieldtype": "Select",
+   "label": "Reconciliation Status",
+   "options": "\nNot Required\nPending\nRequired",
+   "read_only": 1
+  },
+  {
+   "fieldname": "qr_code",
+   "fieldtype": "Long Text",
+   "label": "QR Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "claimed_by",
+   "fieldtype": "Link",
+   "label": "Claimed By",
+   "options": "User"
+  },
+  {
+   "fieldname": "section_break_attempts",
+   "fieldtype": "Section Break",
+   "label": "Attempts"
+  },
+  {
+   "fieldname": "claimed_at",
+   "fieldtype": "Datetime",
+   "label": "Claimed At"
+  },
+  {
+   "default": "0",
+   "fieldname": "attempt_count",
+   "fieldtype": "Int",
+   "label": "Attempt Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_attempt_at",
+   "fieldtype": "Datetime",
+   "label": "Last Attempt At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_payload",
+   "fieldtype": "Code",
+   "label": "Response Payload"
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Long Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "column_break_attempts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Not Required",
+   "fieldname": "reconciliation_status",
+   "fieldtype": "Select",
+   "label": "Reconciliation Status",
+   "options": "Not Required\nPending\nReconciled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "claimed_by",
+   "fieldtype": "Data",
+   "label": "Claimed By",
+   "read_only": 1
+  },
+  {
+   "fieldname": "claimed_at",
+   "fieldtype": "Datetime",
+   "label": "Claimed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_payload",
+   "fieldtype": "Section Break",
+   "label": "Payloads"
+  },
+  {
+   "fieldname": "request_payload",
+   "fieldtype": "Long Text",
+   "label": "Request Payload",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_payload",
+   "fieldtype": "Long Text",
+   "label": "Response Payload",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-14 17:02:12.831470",
+ "modified_by": "Administrator",
+ "module": "Tremol Fiscalization",
+ "name": "TIMS Transaction",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

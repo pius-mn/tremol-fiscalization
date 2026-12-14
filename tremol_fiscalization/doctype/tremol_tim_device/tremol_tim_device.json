@@ -1,0 +1,74 @@
+{
+	"doctype": "DocType",
+	"name": "Tremol TIM Device",
+	"module": "Tremol Fiscalization",
+	"custom": 0,
+	"fields": [
+		{
+			"fieldname": "company",
+			"fieldtype": "Link",
+			"label": "Company",
+			"options": "Company",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "device_ip",
+			"fieldtype": "Data",
+			"label": "Device IP",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "device_port",
+			"fieldtype": "Int",
+			"label": "Device Port",
+			"default": 8000,
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "device_password",
+			"fieldtype": "Password",
+			"label": "Device Password"
+		},
+		{
+			"fieldname": "lab_server_url",
+			"fieldtype": "Data",
+			"label": "Lab Server URL",
+			"default": "http://127.0.0.1:4444",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "operator_number",
+			"fieldtype": "Data",
+			"label": "Operator Number",
+			"default": "1"
+		},
+		{
+			"fieldname": "enabled",
+			"fieldtype": "Check",
+			"label": "Enabled",
+			"default": 1
+		}
+	],
+	"permissions": [
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1
+		},
+		{
+			"role": "Accounts Manager",
+			"read": 1,
+			"write": 0,
+			"create": 0,
+			"delete": 0
+		}
+	],
+	"track_changes": 1,
+	"is_submittable": 0
+}

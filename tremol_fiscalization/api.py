@@ -1,0 +1,168 @@
+"""Whitelisted Desk/API endpoints."""
+
+from __future__ import annotations
+
+import frappe
+
+from tremol_fiscalization.config import fields, settings as settings_module
+from tremol_fiscalization.services import (
+	device_manager,
+	fiscalization,
+	reconciliation,
+	retry,
+	transaction as transaction_service,
+)
+from tremol_fiscalization.services.tremol_client import DeviceConfig, TremolClient
+from tremol_fiscalization.utils.constants import FISCAL_STATUSES
+from tremol_fiscalization.utils.exceptions import TremolValidationError
+from tremol_fiscalization.utils.security import (
+	ADMIN_ROLES,
+	FISCALIZE_ROLES,
+	RECONCILE_ROLES,
+	ensure_invoice_permission,
+	ensure_invoice_submit_permission,
+	require_roles,
+)
+
+
+@frappe.whitelist()
+def status() -> dict:
+	ctx = settings_module.get_settings()
+	missing = fields.validate_required_fields()
+	return {
+		"enabled": ctx.enabled,
+		"automatic_fiscalization": ctx.automatic_fiscalization,
+		"default_device": ctx.default_device,
+		"lab_server_url": ctx.default_lab_server_url,
+		"devices": frappe.db.count("Tremol TIM Device", {"enabled": 1}),
+		"missing_fields": missing,
+		"field_registry_ok": not missing,
+	}
+
+
+@frappe.whitelist()
+def preview(invoice: str) -> dict:
+	require_roles(FISCALIZE_ROLES, "preview fiscalization")
+	doc = frappe.get_doc("Sales Invoice", invoice)
+	ensure_invoice_submit_permission(doc)
+	return fiscalization.preview_invoice(invoice)
+
+
+@frappe.whitelist()
+def fiscalize(invoice: str, force: int = 0) -> dict:
+	require_roles(FISCALIZE_ROLES, "fiscalize invoices")
+	doc = frappe.get_doc("Sales Invoice", invoice)
+	ensure_invoice_submit_permission(doc)
+	frappe.has_permission("Sales Invoice", "submit", doc=doc, throw=True)
+	return fiscalization.fiscalize_invoice(invoice, force=bool(int(force)))
+
+
+@frappe.whitelist()
+def retry_transaction(transaction: str, force: int = 0) -> dict:
+	require_roles(FISCALIZE_ROLES, "retry fiscalization")
+	txn = transaction_service.get_transaction_by_name(transaction)
+	if not txn:
+		raise TremolValidationError(f"TIMS Transaction {transaction} not found.")
+	ensure_invoice_submit_permission(frappe.get_doc("Sales Invoice", txn.sales_invoice))
+	return retry.retry_transaction(transaction, force=bool(int(force)))
+
+
+@frappe.whitelist()
+def transaction_for(invoice: str) -> dict | None:
+	require_roles(FISCALIZE_ROLES, "view fiscalization status")
+	invoice_doc = frappe.get_doc("Sales Invoice", invoice)
+	ensure_invoice_permission(invoice_doc, "read")
+	doc = transaction_service.get_transaction(invoice, "Invoice") or transaction_service.get_transaction(
+		invoice, "Credit Note"
+	)
+	if not doc:
+		return None
+	return {
+		"name": doc.name,
+		"status": doc.status,
+		"stage": doc.stage,
+		"reconciliation_status": doc.reconciliation_status,
+		"cu_invoice_number": doc.cu_invoice_number,
+		"cu_serial_number": doc.cu_serial_number,
+		"rin": doc.rin,
+		"fiscal_datetime": doc.fiscal_datetime,
+		"qr_code": doc.qr_code,
+		"attempt_count": doc.attempt_count,
+		"last_error": doc.last_error,
+	}
+
+
+@frappe.whitelist()
+def capabilities(device: str) -> dict:
+	require_roles(ADMIN_ROLES, "probe the Lab Server")
+	doc = device_manager.get_device(device)
+	if not doc:
+		raise TremolValidationError(f"Device {device} not found.")
+	config = DeviceConfig.from_device(doc.name)
+	with TremolClient(config) as client:
+		commands, verified = client.capabilities(refresh=True)
+	return {"device": doc.name, "verified": verified, "commands": sorted(commands)}
+
+
+@frappe.whitelist()
+def test_device(device: str) -> dict:
+	require_roles(FISCALIZE_ROLES, "test a device")
+	doc = device_manager.get_device(device)
+	if not doc:
+		raise TremolValidationError(f"Device {device} not found.")
+	frappe.has_permission("Tremol TIM Device", "read", doc=doc, throw=True)
+	return doc.test_connection()
+
+
+@frappe.whitelist()
+def reconciliation_report(company: str | None = None, status: str | None = None,
+	from_date: str | None = None, to_date: str | None = None, limit: int = 500) -> list[dict]:
+	require_roles(RECONCILE_ROLES, "view reconciliation")
+	limit = int(limit)
+	if not 1 <= limit <= 500:
+		raise TremolValidationError("Reconciliation report limit must be between 1 and 500.")
+	return reconciliation.reconciliation_report(company, status, from_date, to_date, limit)
+
+
+@frappe.whitelist()
+def resolve_uncertain(
+	transaction: str,
+	cu_invoice_number: str,
+	cu_serial_number: str,
+	fiscal_datetime: str,
+	qr_code: str,
+	rin: str | None = None,
+	notes: str | None = None,
+) -> dict:
+	require_roles(RECONCILE_ROLES, "reconcile transactions")
+	txn = transaction_service.get_transaction_by_name(transaction)
+	if not txn:
+		raise TremolValidationError(f"TIMS Transaction {transaction} not found.")
+	ensure_invoice_permission(frappe.get_doc("Sales Invoice", txn.sales_invoice), "read")
+	return reconciliation.resolve_uncertain(
+		transaction, cu_invoice_number, cu_serial_number, fiscal_datetime, qr_code, rin, notes
+	)
+
+
+@frappe.whitelist()
+def mark_confirmed_failure(transaction: str, notes: str | None = None) -> dict:
+	require_roles(RECONCILE_ROLES, "reconcile transactions")
+	txn = transaction_service.get_transaction_by_name(transaction)
+	if not txn:
+		raise TremolValidationError(f"TIMS Transaction {transaction} not found.")
+	ensure_invoice_permission(frappe.get_doc("Sales Invoice", txn.sales_invoice), "read")
+	return reconciliation.mark_confirmed_failure(transaction, notes)
+
+
+@frappe.whitelist()
+def retry_failed_transactions(limit: int = 50) -> dict:
+	require_roles(ADMIN_ROLES, "retry failed transactions in bulk")
+	limit = int(limit)
+	if not 1 <= limit <= 500:
+		raise TremolValidationError("Bulk retry limit must be between 1 and 500.")
+	return retry.retry_failed_transactions(limit)
+
+
+@frappe.whitelist()
+def fiscal_statuses() -> list[str]:
+	return FISCAL_STATUSES

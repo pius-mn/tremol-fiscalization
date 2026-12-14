@@ -1,0 +1,9 @@
+{
+	"doctype": "Report",
+	"name": "TIMS Reconciliation",
+	"module": "Tremol Fiscalization",
+	"ref_doctype": "TIMS Transaction",
+	"report_type": "Report Builder",
+	"is_standard": "Yes",
+	"disabled": 0
+}

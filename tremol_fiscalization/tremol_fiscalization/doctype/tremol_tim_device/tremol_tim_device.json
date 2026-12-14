@@ -1,0 +1,271 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-14 17:02:11.641289",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "device_name",
+  "company",
+  "company",
+  "device_ip",
+  "enabled",
+  "device_port",
+  "default_device",
+  "device_password",
+  "section_break_connection",
+  "lab_server_url",
+  "device_ip",
+  "operator_number",
+  "device_port",
+  "enabled",
+  "device_password",
+  "column_break_connection",
+  "lab_server_url",
+  "cu_serial_number",
+  "section_break_timeouts",
+  "connection_timeout",
+  "response_timeout",
+  "column_break_timeouts",
+  "operator_number",
+  "operator_password",
+  "section_break_status",
+  "last_connection_status",
+  "last_seen"
+ ],
+ "fields": [
+  {
+   "fieldname": "device_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Device Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "device_ip",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Device IP",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "default": "8000",
+   "fieldname": "device_port",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Device Port",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "default_device",
+   "fieldtype": "Check",
+   "label": "Default for Company"
+  },
+  {
+   "fieldname": "device_password",
+   "fieldtype": "Password",
+   "label": "Device Password"
+  },
+  {
+   "fieldname": "section_break_connection",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "default": "http://127.0.0.1:4444",
+   "fieldname": "lab_server_url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Lab Server URL",
+   "reqd": 1
+  },
+  {
+   "fieldname": "device_ip",
+   "fieldtype": "Data",
+   "label": "Device IP",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "operator_number",
+   "fieldtype": "Data",
+   "label": "Operator Number"
+  },
+  {
+   "default": "8000",
+   "fieldname": "device_port",
+   "fieldtype": "Int",
+   "label": "Device Port",
+   "non_negative": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "device_password",
+   "fieldtype": "Password",
+   "label": "Device Password"
+  },
+  {
+   "fieldname": "column_break_connection",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "http://127.0.0.1:4444/",
+   "fieldname": "lab_server_url",
+   "fieldtype": "Data",
+   "label": "Lab Server URL",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cu_serial_number",
+   "fieldtype": "Data",
+   "label": "CU Serial Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_timeouts",
+   "fieldtype": "Section Break",
+   "label": "Timeouts and Operator"
+  },
+  {
+   "fieldname": "connection_timeout",
+   "fieldtype": "Int",
+   "label": "Connection Timeout (seconds)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "response_timeout",
+   "fieldtype": "Int",
+   "label": "Response Timeout (seconds)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_timeouts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "operator_number",
+   "fieldtype": "Data",
+   "label": "Operator Number"
+  },
+  {
+   "fieldname": "operator_password",
+   "fieldtype": "Password",
+   "label": "Operator Password"
+  },
+  {
+   "fieldname": "section_break_status",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "default": "Unknown",
+   "fieldname": "last_connection_status",
+   "fieldtype": "Select",
+   "label": "Last Connection Status",
+   "options": "Unknown\nConnected\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_seen",
+   "fieldtype": "Datetime",
+   "label": "Last Seen",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-14 17:02:11.641289",
+ "modified_by": "Administrator",
+ "module": "Tremol Fiscalization",
+ "name": "Tremol TIM Device",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

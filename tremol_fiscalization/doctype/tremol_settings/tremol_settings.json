@@ -1,0 +1,91 @@
+{
+	"doctype": "DocType",
+	"name": "Tremol Settings",
+	"module": "Tremol Fiscalization",
+	"custom": 0,
+	"issingle": 1,
+	"fields": [
+		{
+			"fieldname": "enabled",
+			"fieldtype": "Check",
+			"label": "Enabled",
+			"default": 0
+		},
+		{
+			"fieldname": "automatic_fiscalization",
+			"fieldtype": "Check",
+			"label": "Automatic Fiscalization on Submit",
+			"default": 0
+		},
+		{
+			"fieldname": "default_device",
+			"fieldtype": "Link",
+			"label": "Default Device",
+			"options": "Tremol TIM Device"
+		},
+		{
+			"fieldname": "default_lab_server_url",
+			"fieldtype": "Data",
+			"label": "Default Lab Server URL",
+			"default": "http://127.0.0.1:4444"
+		},
+		{
+			"fieldname": "device_password",
+			"fieldtype": "Password",
+			"label": "Device Password"
+		},
+		{
+			"fieldname": "operator_number",
+			"fieldtype": "Data",
+			"label": "Operator Number"
+		},
+		{
+			"fieldname": "operator_password",
+			"fieldtype": "Password",
+			"label": "Operator Password"
+		},
+		{
+			"fieldname": "require_hs_code",
+			"fieldtype": "Check",
+			"label": "Require HS Code",
+			"default": 0
+		},
+		{
+			"fieldname": "device_connection_policy",
+			"fieldtype": "Select",
+			"label": "Device Connection Policy",
+			"options": "\nExclusive Lab Server\nAllow Concurrent",
+			"default": "Exclusive Lab Server"
+		},
+		{
+			"fieldname": "fiscalization_queue",
+			"fieldtype": "Select",
+			"label": "Fiscalization Queue",
+			"options": "\ndefault\nshort\nlong",
+			"default": "default"
+		},
+		{
+			"fieldname": "max_retry_attempts",
+			"fieldtype": "Int",
+			"label": "Max Retry Attempts",
+			"default": 3
+		},
+		{
+			"fieldname": "enable_debug_logging",
+			"fieldtype": "Check",
+			"label": "Enable Debug Logging",
+			"default": 0
+		}
+	],
+	"permissions": [
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 0
+		}
+	],
+	"track_changes": 1,
+	"is_submittable": 0
+}

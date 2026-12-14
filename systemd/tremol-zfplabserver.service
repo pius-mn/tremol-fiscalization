@@ -1,0 +1,24 @@
+[Unit]
+Description=Tremol ZFPLabServer (TIMS fiscal device bridge)
+Documentation=https://docs.zefyr.com/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/opt/tremol/ZFPLabServer/zfplabserver --ip=127.0.0.1 --port=4444
+WorkingDirectory=/opt/tremol/ZFPLabServer
+User=tremol
+Group=tremol
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/tremol/ZFPLabServer/log /opt/tremol/ZFPLabServer/data
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
