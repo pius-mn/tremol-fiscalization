@@ -55,7 +55,6 @@ def sweep_stuck_transactions(stuck_minutes: int = 15) -> int:
 		)
 		log_event(
 			transaction=row.name,
-			sales_invoice=row.sales_invoice,
 			stage=STAGE_UNKNOWN_RESULT,
 			status=STATUS_UNCERTAIN,
 			device=row.device,
@@ -160,7 +159,6 @@ def resolve_uncertain(
 	)
 	log_event(
 		transaction=txn.name,
-		sales_invoice=txn.sales_invoice,
 		stage=STAGE_CONFIRMED_SUCCESS,
 		status=STATUS_SUCCESS,
 		device=txn.device,
@@ -192,7 +190,6 @@ def mark_confirmed_failure(transaction_name: str, notes: str | None = None) -> d
 	)
 	log_event(
 		transaction=txn.name,
-		sales_invoice=txn.sales_invoice,
 		stage=STAGE_CONFIRMED_FAILURE,
 		status=STATUS_FAILED,
 		device=txn.device,

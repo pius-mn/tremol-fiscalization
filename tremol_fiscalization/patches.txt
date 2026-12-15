@@ -4,3 +4,7 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+tremol_fiscalization.patches.rename_devices
+tremol_fiscalization.patches.fix_log_sort
+tremol_fiscalization.patches.human_readable_names
+tremol_fiscalization.patches.trim_log_schema

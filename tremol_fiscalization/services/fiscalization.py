@@ -233,6 +233,14 @@ def _execute(
 	with lock:
 		with TremolClient(config) as client:
 			transaction.touch_attempt(txn.name)
+			context_fields = {}
+			if receipt.is_return:
+				context_fields = {
+					"original_invoice": receipt.return_against,
+					"original_cu_invoice_number": receipt.original_cu_invoice_number,
+					"original_serial_number": receipt.original_serial_number,
+					"storno_reason": "1",
+				}
 			transaction.update(
 				txn.name,
 				status=STATUS_PROCESSING,
@@ -242,14 +250,13 @@ def _execute(
 				claimed_by=user or frappe.session.user,
 				claimed_at=now_datetime(),
 				last_error=None,
+				**context_fields,
 			)
 			log_event(
 				transaction=txn.name,
-				sales_invoice=invoice.name,
 				stage=STAGE_PROCESSING,
 				status=STATUS_PROCESSING,
 				device=device.name,
-				request_payload=receipt.invoice_payload(),
 			)
 			return _run(
 				client,
@@ -292,7 +299,6 @@ def _preflight_failure(
 		)
 	log_event(
 		transaction=txn.name,
-		sales_invoice=invoice.name,
 		stage=STAGE_CONFIRMED_FAILURE,
 		status=STATUS_FAILED,
 		error_code=error_code,
@@ -322,12 +328,9 @@ def _run(
 		transaction.update(txn.name, stage=STAGE_DEVICE_COMMAND_SENT)
 		log_event(
 			transaction=txn.name,
-			sales_invoice=invoice.name,
 			stage=STAGE_DEVICE_COMMAND_SENT,
 			status=STATUS_PROCESSING,
 			device=device.name,
-			command="settings",
-			request_url=client.last_request_url,
 		)
 
 		_register_hs_codes(client, receipt)
@@ -727,12 +730,10 @@ def _mark_success(
 	)
 	log_event(
 		transaction=txn.name,
-		sales_invoice=invoice.name,
 		stage=STAGE_CONFIRMED_SUCCESS,
 		status=STATUS_SUCCESS,
 		device=device.name,
 		response_code=close_response.code if close_response else None,
-		response_payload=close_response.data if close_response else None,
 		duration_ms=duration,
 	)
 
@@ -772,12 +773,10 @@ def _mark_failure(
 	)
 	log_event(
 		transaction=txn.name,
-		sales_invoice=invoice.name,
 		stage=STAGE_CONFIRMED_FAILURE,
 		status=STATUS_FAILED,
 		device=device.name,
 		response_code=response.code if response else None,
-		response_payload=response.data if response else None,
 		error_code=error_code,
 		error_message=message,
 		duration_ms=duration,
@@ -820,12 +819,10 @@ def _mark_uncertain(
 	)
 	log_event(
 		transaction=txn.name,
-		sales_invoice=invoice.name,
 		stage=STAGE_UNKNOWN_RESULT,
 		status=STATUS_UNCERTAIN,
 		device=device.name,
 		response_code=response.code if response else None,
-		response_payload=response.data if response else None,
 		error_code="TREMOL_UNCERTAIN",
 		error_message=message,
 		duration_ms=duration,

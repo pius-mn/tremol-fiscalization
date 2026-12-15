@@ -39,9 +39,6 @@ def _validate_original_fiscal_identifiers(original, subject: str = "The original
 			f"{subject}'s TIMS Fiscal Invoice Number must be {CU_INVOICE_NUMBER_LENGTH} characters "
 			f"(found {len(cu_number)})."
 		)
-	rin = (fields.get_value("rin", original) or "").strip()
-	if not rin:
-		raise TremolValidationError(f"{subject} is missing its Related Invoice Number (RIN).")
 
 
 def validate_credit_note(invoice, original) -> None:

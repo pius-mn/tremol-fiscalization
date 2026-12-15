@@ -55,7 +55,7 @@ def lock_key_for_device(device) -> str:
 	"""Lock key is per Lab Server because the device connection is server-level."""
 	from tremol_fiscalization.utils.constants import LOCK_PREFIX
 
-	url = _get(device, "lab_server_url") or settings_module.get_settings().default_lab_server_url
+	url = _get(device, "lab_server_url") or settings_module.DEFAULT_LAB_SERVER_URL
 	return f"{LOCK_PREFIX}{str(url).strip().rstrip('/')}"
 
 

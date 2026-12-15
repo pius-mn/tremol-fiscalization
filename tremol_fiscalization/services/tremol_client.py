@@ -51,31 +51,56 @@ class DeviceConfig:
 	cu_serial_number: str | None = None
 	connection_timeout: int = DEFAULT_TIMEOUTS[0]
 	response_timeout: int = DEFAULT_TIMEOUTS[1]
-	operator_number: str = "1"
-	operator_password: str | None = None
 	enabled: bool = True
+
+	@classmethod
+	def from_values(
+		cls,
+		*,
+		name: str | None = None,
+		company: str | None = None,
+		device_ip: str | None = None,
+		device_port: int | None = None,
+		device_password: str | None = None,
+		lab_server_url: str | None = None,
+		cu_serial_number: str | None = None,
+		connection_timeout: int | None = None,
+		response_timeout: int | None = None,
+		enabled: bool = True,
+	) -> "DeviceConfig":
+		"""Build a config from form values, falling back to code defaults."""
+		return cls(
+			name=name or "",
+			company=company,
+			device_ip=device_ip,
+			device_port=int(device_port or 0),
+			device_password=device_password or None,
+			lab_server_url=lab_server_url or settings_module.DEFAULT_LAB_SERVER_URL,
+			cu_serial_number=cu_serial_number or None,
+			connection_timeout=int(
+				connection_timeout or settings_module.DEFAULT_CONNECTION_TIMEOUT
+			),
+			response_timeout=int(
+				response_timeout or settings_module.DEFAULT_RESPONSE_TIMEOUT
+			),
+			enabled=bool(enabled),
+		)
 
 	@classmethod
 	def from_device(cls, device_name: str) -> "DeviceConfig":
 		if not frappe.db.exists("Tremol TIM Device", device_name):
 			raise TremolConfigurationError(f"Tremol TIM Device '{device_name}' not found.")
 		device = frappe.get_doc("Tremol TIM Device", device_name)
-		ctx = settings_module.get_settings()
-		return cls(
+		return cls.from_values(
 			name=device.name,
 			company=device.company,
 			device_ip=device.device_ip,
-			device_port=int(device.device_port or 0),
+			device_port=device.device_port,
 			device_password=device.get_password("device_password", raise_exception=False),
-			lab_server_url=(device.lab_server_url or ctx.default_lab_server_url),
+			lab_server_url=device.lab_server_url,
 			cu_serial_number=device.cu_serial_number,
-			connection_timeout=int(device.connection_timeout or ctx.connection_timeout),
-			response_timeout=int(device.response_timeout or ctx.response_timeout),
-			operator_number=str(device.get("operator_number") or ctx.operator_number),
-			operator_password=(
-				device.get_password("operator_password", raise_exception=False)
-				or ctx.operator_password
-			),
+			connection_timeout=device.connection_timeout,
+			response_timeout=device.response_timeout,
 			enabled=bool(device.enabled),
 		)
 

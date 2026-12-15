@@ -63,7 +63,7 @@ DEVICE_ERRORS: dict[str, str] = {
 	"E404": "Fiscal device already has an open receipt or rejected the command sequence. Cancel any open receipt on the device and try again.",
 	"E405": "Fiscal device preconditions were not met (insufficient conditions).",
 	"E406": "Payment amount does not match the receipt total on the fiscal device.",
-	"E408": "Incorrect operator or device password configured for the Tremol device.",
+	"E408": "Incorrect device password configured for the Tremol device.",
 	"E301": "Fiscal printer is out of paper or has a printer error. Check the paper roll and cover.",
 	"E103": "Fiscal device clock failure or invalid date and time.",
 	"E299": "Fiscal memory hardware failure on the Tremol device.",

@@ -33,7 +33,6 @@ def status() -> dict:
 		"enabled": ctx.enabled,
 		"automatic_fiscalization": ctx.automatic_fiscalization,
 		"default_device": ctx.default_device,
-		"lab_server_url": ctx.default_lab_server_url,
 		"devices": frappe.db.count("Tremol TIM Device", {"enabled": 1}),
 		"missing_fields": missing,
 		"field_registry_ok": not missing,
@@ -112,6 +111,43 @@ def test_device(device: str) -> dict:
 		raise TremolValidationError(f"Device {device} not found.")
 	frappe.has_permission("Tremol TIM Device", "read", doc=doc, throw=True)
 	return doc.test_connection()
+
+
+@frappe.whitelist()
+def test_device_connection(
+	device_ip: str,
+	device_port: int | None = None,
+	lab_server_url: str | None = None,
+	device_password: str | None = None,
+	connection_timeout: int | None = None,
+	response_timeout: int | None = None,
+) -> dict:
+	"""Test an unsaved device's connection and return its CU serial."""
+	require_roles(ADMIN_ROLES, "test a device connection")
+	frappe.has_permission("Tremol TIM Device", "create", throw=True)
+
+	device_ip = (device_ip or "").strip()
+	if not device_ip:
+		raise TremolValidationError("Device IP is required.")
+
+	config = DeviceConfig.from_values(
+		device_ip=device_ip,
+		device_port=int(device_port) if device_port else None,
+		lab_server_url=lab_server_url or None,
+		device_password=device_password or None,
+		connection_timeout=int(connection_timeout) if connection_timeout else None,
+		response_timeout=int(response_timeout) if response_timeout else None,
+	)
+	with TremolClient(config) as client:
+		result = client.test_connection()
+
+	device_serial = (result.get("serial") or {}).get("SerialNumber")
+	return {
+		**result,
+		"device_cu_serial_number": device_serial,
+		"cu_serial_number": device_serial,
+		"cu_serial_mismatch": False,
+	}
 
 
 @frappe.whitelist()

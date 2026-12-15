@@ -1,284 +1,112 @@
 {
- "actions": [],
- "allow_bulk_edit": 1,
- "creation": "2026-12-14 17:02:47.999683",
- "doctype": "DocType",
- "editable_grid": 1,
- "engine": "InnoDB",
- "field_order": [
-  "enabled",
-  "enabled",
-  "automatic_fiscalization",
-  "automatic_fiscalization",
-  "section_break_connection",
-  "default_device",
-  "default_device",
-  "default_lab_server_url",
-  "default_lab_server_url",
-  "device_password",
-  "device_connection_policy",
-  "operator_number",
-  "column_break_connection",
-  "operator_password",
-  "connection_timeout",
-  "require_hs_code",
-  "response_timeout",
-  "device_connection_policy",
-  "max_retry_attempts",
-  "fiscalization_queue",
-  "fiscalization_queue",
-  "max_retry_attempts",
-  "section_break_operator",
-  "enable_debug_logging",
-  "operator_number",
-  "operator_password",
-  "column_break_operator",
-  "default_currency",
-  "require_hs_code",
-  "enable_debug_logging",
-  "section_break_vat",
-  "fallback_vat_class",
-  "vat_class_mapping"
- ],
- "fields": [
-  {
-   "default": "0",
-   "fieldname": "enabled",
-   "fieldtype": "Check",
-   "label": "Enabled"
-  },
-  {
-   "default": "0",
-   "fieldname": "enabled",
-   "fieldtype": "Check",
-   "label": "Enabled"
-  },
-  {
-   "default": "0",
-   "fieldname": "automatic_fiscalization",
-   "fieldtype": "Check",
-   "label": "Fiscalize Automatically on Submit"
-  },
-  {
-   "default": "0",
-   "fieldname": "automatic_fiscalization",
-   "fieldtype": "Check",
-   "label": "Automatic Fiscalization on Submit"
-  },
-  {
-   "fieldname": "section_break_connection",
-   "fieldtype": "Section Break",
-   "label": "Connection"
-  },
-  {
-   "fieldname": "default_device",
-   "fieldtype": "Link",
-   "label": "Default Device",
-   "options": "Tremol TIM Device"
-  },
-  {
-   "fieldname": "default_device",
-   "fieldtype": "Link",
-   "label": "Default Tremol TIM Device",
-   "options": "Tremol TIM Device"
-  },
-  {
-   "default": "http://127.0.0.1:4444",
-   "fieldname": "default_lab_server_url",
-   "fieldtype": "Data",
-   "label": "Default Lab Server URL"
-  },
-  {
-   "default": "http://127.0.0.1:4444/",
-   "fieldname": "default_lab_server_url",
-   "fieldtype": "Data",
-   "label": "Default Lab Server URL",
-   "reqd": 1
-  },
-  {
-   "fieldname": "device_password",
-   "fieldtype": "Password",
-   "label": "Device Password"
-  },
-  {
-   "default": "Exclusive Lab Server",
-   "fieldname": "device_connection_policy",
-   "fieldtype": "Select",
-   "label": "Device Connection Policy",
-   "options": "Exclusive Lab Server\nAllow Concurrent"
-  },
-  {
-   "fieldname": "operator_number",
-   "fieldtype": "Data",
-   "label": "Operator Number"
-  },
-  {
-   "fieldname": "column_break_connection",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "operator_password",
-   "fieldtype": "Password",
-   "label": "Operator Password"
-  },
-  {
-   "default": "5",
-   "fieldname": "connection_timeout",
-   "fieldtype": "Int",
-   "label": "Connection Timeout (seconds)",
-   "non_negative": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "require_hs_code",
-   "fieldtype": "Check",
-   "label": "Require HS Code"
-  },
-  {
-   "default": "30",
-   "fieldname": "response_timeout",
-   "fieldtype": "Int",
-   "label": "Response Timeout (seconds)",
-   "non_negative": 1
-  },
-  {
-   "default": "Exclusive Lab Server",
-   "fieldname": "device_connection_policy",
-   "fieldtype": "Select",
-   "label": "Device Connection Policy",
-   "options": "\nExclusive Lab Server\nAllow Concurrent"
-  },
-  {
-   "default": "3",
-   "fieldname": "max_retry_attempts",
-   "fieldtype": "Int",
-   "label": "Maximum Retry Attempts",
-   "non_negative": 1
-  },
-  {
-   "default": "default",
-   "fieldname": "fiscalization_queue",
-   "fieldtype": "Select",
-   "label": "Fiscalization Queue",
-   "options": "\ndefault\nshort\nlong"
-  },
-  {
-   "default": "default",
-   "fieldname": "fiscalization_queue",
-   "fieldtype": "Select",
-   "label": "Background Queue",
-   "options": "default\nshort\nlong"
-  },
-  {
-   "default": "3",
-   "fieldname": "max_retry_attempts",
-   "fieldtype": "Int",
-   "label": "Max Retry Attempts"
-  },
-  {
-   "fieldname": "section_break_operator",
-   "fieldtype": "Section Break",
-   "label": "Operator"
-  },
-  {
-   "default": "0",
-   "fieldname": "enable_debug_logging",
-   "fieldtype": "Check",
-   "label": "Enable Debug Logging"
-  },
-  {
-   "default": "1",
-   "fieldname": "operator_number",
-   "fieldtype": "Data",
-   "label": "Operator Number"
-  },
-  {
-   "fieldname": "operator_password",
-   "fieldtype": "Password",
-   "label": "Operator Password"
-  },
-  {
-   "fieldname": "column_break_operator",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "default_currency",
-   "fieldtype": "Link",
-   "label": "Default Currency",
-   "options": "Currency"
-  },
-  {
-   "default": "0",
-   "fieldname": "require_hs_code",
-   "fieldtype": "Check",
-   "label": "Require HS Code"
-  },
-  {
-   "default": "0",
-   "fieldname": "enable_debug_logging",
-   "fieldtype": "Check",
-   "label": "Enable Debug Logging"
-  },
-  {
-   "fieldname": "section_break_vat",
-   "fieldtype": "Section Break",
-   "label": "VAT Class Mapping"
-  },
-  {
-   "description": "Device VAT class used when no mapping matches. Leave empty to reject unmapped rates.",
-   "fieldname": "fallback_vat_class",
-   "fieldtype": "Data",
-   "label": "Fallback Device VAT Class"
-  },
-  {
-   "fieldname": "vat_class_mapping",
-   "fieldtype": "Table",
-   "label": "VAT Class Mapping",
-   "options": "Tremol VAT Class Mapping"
-  }
- ],
- "grid_page_length": 50,
- "index_web_pages_for_search": 1,
- "issingle": 1,
- "link_display_mode": "Search",
- "links": [],
- "modified": "2026-12-14 17:02:47.999683",
- "modified_by": "Administrator",
- "module": "Tremol Fiscalization",
- "name": "Tremol Settings",
- "owner": "Administrator",
- "permissions": [
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "create": 1,
-   "email": 1,
-   "print": 1,
-   "read": 1,
-   "role": "System Manager",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "read": 1,
-   "role": "Accounts Manager",
-   "write": 1
-  }
- ],
- "row_format": "Dynamic",
- "rows_threshold_for_grid_search": 20,
- "sort_field": "creation",
- "sort_order": "DESC",
- "states": [],
- "track_changes": 1
+	"doctype": "DocType",
+	"name": "Tremol Settings",
+	"module": "Tremol Fiscalization",
+	"custom": 0,
+	"issingle": 1,
+	"editable_grid": 1,
+	"field_order": [
+		"enabled",
+		"automatic_fiscalization",
+		"section_break_connection",
+		"default_device",
+		"column_break_connection",
+		"device_connection_policy",
+		"require_hs_code",
+		"max_retry_attempts",
+		"fiscalization_queue",
+		"enable_debug_logging",
+		"section_break_vat",
+		"fallback_vat_class",
+		"vat_class_mapping"
+	],
+	"fields": [
+		{
+			"fieldname": "enabled",
+			"fieldtype": "Check",
+			"label": "Enabled",
+			"default": "0"
+		},
+		{
+			"fieldname": "automatic_fiscalization",
+			"fieldtype": "Check",
+			"label": "Automatic Fiscalization on Submit",
+			"default": "0"
+		},
+		{
+			"fieldname": "section_break_connection",
+			"fieldtype": "Section Break",
+			"label": "Connection"
+		},
+		{
+			"fieldname": "default_device",
+			"fieldtype": "Link",
+			"label": "Default Device",
+			"options": "Tremol TIM Device"
+		},
+		{
+			"fieldname": "column_break_connection",
+			"fieldtype": "Column Break"
+		},
+		{
+			"fieldname": "device_connection_policy",
+			"fieldtype": "Select",
+			"label": "Device Connection Policy",
+			"options": "\nExclusive Lab Server\nAllow Concurrent",
+			"default": "Exclusive Lab Server"
+		},
+		{
+			"fieldname": "require_hs_code",
+			"fieldtype": "Check",
+			"label": "Require HS Code",
+			"default": "0"
+		},
+		{
+			"fieldname": "max_retry_attempts",
+			"fieldtype": "Int",
+			"label": "Max Retry Attempts",
+			"default": "3"
+		},
+		{
+			"fieldname": "fiscalization_queue",
+			"fieldtype": "Select",
+			"label": "Fiscalization Queue",
+			"options": "\ndefault\nshort\nlong",
+			"default": "default"
+		},
+		{
+			"fieldname": "enable_debug_logging",
+			"fieldtype": "Check",
+			"label": "Enable Debug Logging",
+			"default": "0"
+		},
+		{
+			"fieldname": "section_break_vat",
+			"fieldtype": "Section Break",
+			"label": "VAT Class Mapping"
+		},
+		{
+			"fieldname": "fallback_vat_class",
+			"fieldtype": "Data",
+			"label": "Fallback Device VAT Class",
+			"description": "Device VAT class used when no mapping matches. Leave empty to reject unmapped rates."
+		},
+		{
+			"fieldname": "vat_class_mapping",
+			"fieldtype": "Table",
+			"label": "VAT Class Mapping",
+			"options": "Tremol VAT Class Mapping"
+		}
+	],
+	"permissions": [
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 0
+		}
+	],
+	"track_changes": 1,
+	"is_submittable": 0
 }

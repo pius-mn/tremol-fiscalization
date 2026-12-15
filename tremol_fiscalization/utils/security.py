@@ -6,7 +6,7 @@ import frappe
 
 from tremol_fiscalization.utils.exceptions import TremolValidationError
 
-SENSITIVE_KEYS = {"password", "device_password", "operator_password", "pass", "secret", "token"}
+SENSITIVE_KEYS = {"password", "device_password", "pass", "secret", "token"}
 
 FISCALIZE_ROLES = {"Accounts Manager", "System Manager"}
 RECONCILE_ROLES = {"Accounts Manager", "System Manager"}

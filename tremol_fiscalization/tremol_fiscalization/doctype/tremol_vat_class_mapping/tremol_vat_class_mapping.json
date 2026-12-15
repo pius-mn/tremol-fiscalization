@@ -1,127 +1,56 @@
 {
- "actions": [],
- "allow_bulk_edit": 1,
- "allow_rename": 1,
- "creation": "2026-12-14 17:02:12.406735",
- "doctype": "DocType",
- "editable_grid": 1,
- "engine": "InnoDB",
- "field_order": [
-  "tax_rate",
-  "tax_rate",
-  "tax_account",
-  "tax_account",
-  "tax_description",
-  "tax_description",
-  "device_vat_class",
-  "device_vat_class",
-  "classification",
-  "classification",
-  "priority",
-  "fallback_vat_class"
- ],
- "fields": [
-  {
-   "fieldname": "tax_rate",
-   "fieldtype": "Float",
-   "in_list_view": 1,
-   "label": "Tax Rate (%)",
-   "precision": "4"
-  },
-  {
-   "fieldname": "tax_rate",
-   "fieldtype": "Float",
-   "in_list_view": 1,
-   "label": "Tax Rate",
-   "reqd": 1
-  },
-  {
-   "fieldname": "tax_account",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Tax Account",
-   "options": "Account"
-  },
-  {
-   "fieldname": "tax_account",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Tax Account",
-   "options": "Account"
-  },
-  {
-   "fieldname": "tax_description",
-   "fieldtype": "Data",
-   "label": "Tax Description Contains"
-  },
-  {
-   "fieldname": "tax_description",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Tax Description"
-  },
-  {
-   "fieldname": "device_vat_class",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Device VAT Class",
-   "reqd": 1
-  },
-  {
-   "fieldname": "device_vat_class",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Device VAT Class",
-   "options": "\nA\nB\nC\nD\nE\nF\nG",
-   "reqd": 1
-  },
-  {
-   "default": "Standard",
-   "fieldname": "classification",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Classification",
-   "options": "Standard\nZero-Rated\nExempt",
-   "reqd": 1
-  },
-  {
-   "fieldname": "classification",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "label": "Classification",
-   "options": "\nStandard\nZero-Rated\nExempt",
-   "reqd": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "priority",
-   "fieldtype": "Int",
-   "in_list_view": 1,
-   "label": "Priority",
-   "non_negative": 1
-  },
-  {
-   "fieldname": "fallback_vat_class",
-   "fieldtype": "Select",
-   "label": "Fallback VAT Class",
-   "options": "\nA\nB\nC\nD\nE\nF\nG"
-  }
- ],
- "grid_page_length": 50,
- "index_web_pages_for_search": 1,
- "istable": 1,
- "link_display_mode": "Search",
- "links": [],
- "modified": "2026-12-14 17:02:12.406735",
- "modified_by": "Administrator",
- "module": "Tremol Fiscalization",
- "name": "Tremol VAT Class Mapping",
- "owner": "Administrator",
- "permissions": [],
- "row_format": "Dynamic",
- "rows_threshold_for_grid_search": 20,
- "sort_field": "creation",
- "sort_order": "DESC",
- "states": [],
- "track_changes": 1
+	"doctype": "DocType",
+	"name": "Tremol VAT Class Mapping",
+	"module": "Tremol Fiscalization",
+	"custom": 0,
+	"istable": 1,
+	"fields": [
+		{
+			"fieldname": "tax_rate",
+			"fieldtype": "Float",
+			"label": "Tax Rate",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "tax_account",
+			"fieldtype": "Link",
+			"label": "Tax Account",
+			"options": "Account",
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "tax_description",
+			"fieldtype": "Data",
+			"label": "Tax Description",
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "device_vat_class",
+			"fieldtype": "Select",
+			"label": "Device VAT Class",
+			"options": "\nA\nB\nC\nD\nE\nF\nG",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "classification",
+			"fieldtype": "Select",
+			"label": "Classification",
+			"options": "\nStandard\nZero-Rated\nExempt",
+			"reqd": 1,
+			"in_list_view": 1
+		}
+	],
+	"permissions": [
+		{
+			"role": "System Manager",
+			"read": 1,
+			"write": 1,
+			"create": 1,
+			"delete": 1
+		}
+	],
+	"track_changes": 1,
+	"is_submittable": 0
 }
