@@ -135,8 +135,14 @@ def _fiscalize_transaction(
 		raise TremolUncertain(
 			f"Transaction {txn.name} has an uncertain outcome and must be reconciled before retrying."
 		)
-	if txn.status == STATUS_PROCESSING and not force:
-		return _result(txn, invoice, status="in_progress")
+	if txn.status == STATUS_PROCESSING:
+		if not force:
+			return _result(txn, invoice, status="in_progress")
+		_claimed = txn.get("claimed_at")
+		from frappe.utils import add_to_date as _add
+
+		if _claimed and get_datetime(_claimed) > _add(now_datetime(), minutes=-15):
+			return _result(txn, invoice, status="in_progress")
 
 	with transaction_lock(txn.unique_key):
 		txn.reload()
@@ -229,7 +235,14 @@ def _execute(
 		)
 		raise
 
-	lock = nullcontext() if ctx.device_connection_policy == POLICY_SHARED else lab_server_lock(device)
+	_lock_timeout = max(
+		120, int(config.connection_timeout or 5) + int(config.response_timeout or 30) + 30
+	)
+	lock = (
+		nullcontext()
+		if ctx.device_connection_policy == POLICY_SHARED
+		else lab_server_lock(device, timeout=_lock_timeout, blocking_timeout=30)
+	)
 	with lock:
 		with TremolClient(config) as client:
 			transaction.touch_attempt(txn.name)
@@ -504,6 +517,8 @@ def _run(
 		user,
 		cancellation_credit_note=cancellation_credit_note,
 	)
+	if commit_on_error:
+		frappe.db.commit()
 	return _result(txn, invoice, status="success")
 
 

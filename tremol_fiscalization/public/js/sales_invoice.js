@@ -1,16 +1,25 @@
 frappe.ui.form.on("Sales Invoice", {
 	refresh(frm) {
-		if (frm.doc.docstatus === 1) {
-			frm.add_custom_button("Fiscalize with TIMS", () => {
-				frappe.call("tremol_fiscalization.api.fiscalize", {
+		// Hide "Fiscalize with TIMS" once successfully fiscalized (invoice or
+		// credit note). Uncertain/Processing docs are handled server-side.
+		if (frm.doc.docstatus !== 1 || frm.doc.custom_fiscal_status === "Success") {
+			return;
+		}
+		frm.add_custom_button(__("Fiscalize with TIMS"), () => {
+			frappe.call({
+				method: "tremol_fiscalization.api.fiscalize",
+				args: {
 					invoice: frm.doc.name,
-				}).then((r) => {
+				},
+				freeze: true,
+				freeze_message: __("Fiscalizing invoice with TIMS..."),
+				callback(r) {
 					if (r.message && r.message.status === "success") {
 						frm.refresh();
-						frappe.msgprint("Invoice fiscalized successfully");
+						frappe.msgprint(__("Invoice fiscalized successfully"));
 					}
-				});
+				},
 			});
-		}
+		});
 	},
 });

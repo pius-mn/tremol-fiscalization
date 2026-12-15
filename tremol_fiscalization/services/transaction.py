@@ -66,10 +66,19 @@ def update(name: str, **fields):
 
 
 def touch_attempt(name: str, *, error: str | None = None):
-	current = frappe.db.get_value("TIMS Transaction", name, ["attempt_count"], as_dict=True) or {}
-	update(
-		name,
-		attempt_count=int(current.get("attempt_count") or 0) + 1,
-		last_attempt_at=now_datetime(),
-		last_error=error,
+	from frappe.query_builder import Field
+	from frappe.query_builder.functions import Coalesce
+
+	table = frappe.qb.DocType("TIMS Transaction")
+	(
+		frappe.qb.update(table)
+		.set(
+			Field("attempt_count"),
+			Coalesce(Field("attempt_count"), 0) + 1,
+		)
+		.set(Field("last_attempt_at"), now_datetime())
+		.set(Field("last_error"), error)
+		.set(Field("modified"), now_datetime())
+		.where(Field("name") == name)
+		.run()
 	)

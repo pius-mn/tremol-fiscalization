@@ -8,6 +8,8 @@ from tremol_fiscalization.config import settings as settings_module
 from tremol_fiscalization.services import fiscalization
 from tremol_fiscalization.utils.constants import (
 	STATUS_FAILED,
+	STATUS_PROCESSING,
+	STATUS_RECONCILIATION_REQUIRED,
 	STATUS_SUCCESS,
 	STATUS_UNCERTAIN,
 )
@@ -50,7 +52,13 @@ def on_submit(doc, method=None):
 
 def on_cancel(doc, method=None):
 	status = doc.get("custom_fiscal_status")
-	if status in (STATUS_UNCERTAIN, "Reconciliation Required"):
+	if status == STATUS_PROCESSING:
+		frappe.throw(
+			"Cannot cancel this Sales Invoice because its TIMS fiscalization is still Processing. "
+			"Wait for the fiscalization result or reconcile the TIMS Transaction first.",
+			title="TIMS Fiscalization In Progress",
+		)
+	if status in (STATUS_UNCERTAIN, STATUS_RECONCILIATION_REQUIRED):
 		frappe.throw(
 			"Cannot cancel this Sales Invoice because its TIMS fiscalization outcome is uncertain. "
 			"Please check the physical fiscal device and reconcile before cancelling.",

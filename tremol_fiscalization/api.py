@@ -25,8 +25,29 @@ from tremol_fiscalization.utils.security import (
 )
 
 
+def _coerce_force(value) -> bool:
+	if value in (True, 1, "1", "true", "True"):
+		return True
+	if value in (False, 0, "0", "false", "False", None, ""):
+		return False
+	raise TremolValidationError("Invalid value for 'force'.")
+
+
+def _coerce_limit(value, *, lo: int = 1, hi: int = 500, default: int = 50) -> int:
+	if value in (None, ""):
+		return default
+	try:
+		n = int(value)
+	except (TypeError, ValueError) as exc:
+		raise TremolValidationError("Invalid limit value.") from exc
+	if not lo <= n <= hi:
+		raise TremolValidationError(f"Limit must be between {lo} and {hi}.")
+	return n
+
+
 @frappe.whitelist()
 def status() -> dict:
+	require_roles(FISCALIZE_ROLES, "view fiscalization status")
 	ctx = settings_module.get_settings()
 	missing = fields.validate_required_fields()
 	return {
@@ -47,23 +68,23 @@ def preview(invoice: str) -> dict:
 	return fiscalization.preview_invoice(invoice)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def fiscalize(invoice: str, force: int = 0) -> dict:
 	require_roles(FISCALIZE_ROLES, "fiscalize invoices")
 	doc = frappe.get_doc("Sales Invoice", invoice)
 	ensure_invoice_submit_permission(doc)
 	frappe.has_permission("Sales Invoice", "submit", doc=doc, throw=True)
-	return fiscalization.fiscalize_invoice(invoice, force=bool(int(force)))
+	return fiscalization.fiscalize_invoice(invoice, force=_coerce_force(force))
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def retry_transaction(transaction: str, force: int = 0) -> dict:
 	require_roles(FISCALIZE_ROLES, "retry fiscalization")
 	txn = transaction_service.get_transaction_by_name(transaction)
 	if not txn:
 		raise TremolValidationError(f"TIMS Transaction {transaction} not found.")
 	ensure_invoice_submit_permission(frappe.get_doc("Sales Invoice", txn.sales_invoice))
-	return retry.retry_transaction(transaction, force=bool(int(force)))
+	return retry.retry_transaction(transaction, force=_coerce_force(force))
 
 
 @frappe.whitelist()
@@ -91,7 +112,7 @@ def transaction_for(invoice: str) -> dict | None:
 	}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def capabilities(device: str) -> dict:
 	require_roles(ADMIN_ROLES, "probe the Lab Server")
 	doc = device_manager.get_device(device)
@@ -103,7 +124,7 @@ def capabilities(device: str) -> dict:
 	return {"device": doc.name, "verified": verified, "commands": sorted(commands)}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def test_device(device: str) -> dict:
 	require_roles(FISCALIZE_ROLES, "test a device")
 	doc = device_manager.get_device(device)
@@ -113,7 +134,7 @@ def test_device(device: str) -> dict:
 	return doc.test_connection()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def test_device_connection(
 	device_ip: str,
 	device_port: int | None = None,
@@ -154,13 +175,11 @@ def test_device_connection(
 def reconciliation_report(company: str | None = None, status: str | None = None,
 	from_date: str | None = None, to_date: str | None = None, limit: int = 500) -> list[dict]:
 	require_roles(RECONCILE_ROLES, "view reconciliation")
-	limit = int(limit)
-	if not 1 <= limit <= 500:
-		raise TremolValidationError("Reconciliation report limit must be between 1 and 500.")
+	limit = _coerce_limit(limit, default=500)
 	return reconciliation.reconciliation_report(company, status, from_date, to_date, limit)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def resolve_uncertain(
 	transaction: str,
 	cu_invoice_number: str,
@@ -180,7 +199,7 @@ def resolve_uncertain(
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def mark_confirmed_failure(transaction: str, notes: str | None = None) -> dict:
 	require_roles(RECONCILE_ROLES, "reconcile transactions")
 	txn = transaction_service.get_transaction_by_name(transaction)
@@ -190,15 +209,13 @@ def mark_confirmed_failure(transaction: str, notes: str | None = None) -> dict:
 	return reconciliation.mark_confirmed_failure(transaction, notes)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def retry_failed_transactions(limit: int = 50) -> dict:
 	require_roles(ADMIN_ROLES, "retry failed transactions in bulk")
-	limit = int(limit)
-	if not 1 <= limit <= 500:
-		raise TremolValidationError("Bulk retry limit must be between 1 and 500.")
-	return retry.retry_failed_transactions(limit)
+	return retry.retry_failed_transactions(_coerce_limit(limit, default=50))
 
 
 @frappe.whitelist()
 def fiscal_statuses() -> list[str]:
+	require_roles(FISCALIZE_ROLES, "view fiscalization status")
 	return FISCAL_STATUSES

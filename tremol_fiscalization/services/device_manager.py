@@ -28,7 +28,13 @@ def select_device(invoice, ctx=None):
 			frappe.db.get_value("Sales Invoice", invoice.get("return_against"), "custom_tims_device")
 		)
 	if invoice.get("is_pos") and invoice.get("pos_profile"):
-		candidates.append(frappe.db.get_value("POS Profile", invoice.get("pos_profile"), "custom_tims_device"))
+		try:
+			if frappe.get_meta("POS Profile").has_field("custom_tims_device"):
+				candidates.append(
+					frappe.db.get_value("POS Profile", invoice.get("pos_profile"), "custom_tims_device")
+				)
+		except Exception:
+			pass
 
 	company_default = frappe.get_all(
 		"Tremol TIM Device",

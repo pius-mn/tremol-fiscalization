@@ -126,6 +126,8 @@ def parse_response(raw: str) -> LabResponse:
 	text = text.strip()
 	if not text:
 		raise TremolProtocolError("Empty response from Lab Server.")
+	if "<!doctype" in text.lower():
+		raise TremolProtocolError("Lab Server response contains a DOCTYPE declaration; refusing to parse.")
 
 	# Fast path: some servers answer a bare status code.
 	if re.fullmatch(r"[-+]?\d+(\.\d+)?", text):

@@ -28,26 +28,39 @@ from tremol_fiscalization.utils.exceptions import TremolValidationError
 from tremol_fiscalization.utils.validation import CU_INVOICE_NUMBER_LENGTH
 
 
-def sweep_stuck_transactions(stuck_minutes: int = 15) -> int:
+def sweep_stuck_transactions(stuck_minutes: int = 15, limit: int = 100) -> int:
 	"""Move transactions left in Processing past a threshold to Uncertain."""
+	limit = max(1, min(int(limit or 100), 500))
 	cutoff = add_to_date(now_datetime(), minutes=-int(stuck_minutes))
 	rows = frappe.get_all(
 		"TIMS Transaction",
 		filters={"status": STATUS_PROCESSING, "claimed_at": ("<", cutoff)},
 		fields=["name", "sales_invoice", "device", "claimed_at"],
+		limit=limit,
+		order_by="claimed_at asc",
 	)
+	from frappe.query_builder import Field as QBField
+
+	_table = frappe.qb.DocType("TIMS Transaction")
 	for row in rows:
+		now = now_datetime()
+		updated = (
+			frappe.qb.update(_table)
+			.set(QBField("status"), STATUS_UNCERTAIN)
+			.set(QBField("stage"), STAGE_UNKNOWN_RESULT)
+			.set(QBField("reconciliation_status"), RECON_PENDING)
+			.set(QBField("last_error"), "Worker stopped before recording a final result")
+			.set(QBField("modified"), now)
+			.where((QBField("name") == row.name) & (QBField("status") == STATUS_PROCESSING))
+			.run()
+		)
+		if not updated:
+			continue
 		message = (
 			"Worker stopped before recording a final result; device outcome is unknown. "
 			f"Claimed at {row.claimed_at}."
 		)
-		transaction_service.update(
-			row.name,
-			status=STATUS_UNCERTAIN,
-			stage=STAGE_UNKNOWN_RESULT,
-			reconciliation_status=RECON_PENDING,
-			last_error=message,
-		)
+		transaction_service.update(row.name, last_error=message)
 		frappe.db.set_value(
 			"Sales Invoice",
 			row.sales_invoice,

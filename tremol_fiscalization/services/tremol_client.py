@@ -23,11 +23,39 @@ from tremol_fiscalization.utils.exceptions import (
 	TremolProtocolNotVerified,
 	TremolTimeoutError,
 )
-from tremol_fiscalization.utils.security import sanitize_payload
+from tremol_fiscalization.utils.exceptions import TremolValidationError
+from tremol_fiscalization.utils.security import sanitize_payload, validate_safe_url
 
 DEFAULT_TIMEOUTS = (5, 30)
+MAX_TIMEOUT = 120
+MAX_RESPONSE_BYTES = 1_048_576
 
 _REFERENCE_ALLOWED = re.compile(r"[^A-Za-z0-9]")
+
+
+def _bounded_int(value, default: int, *, lo: int, hi: int, label: str) -> int:
+	if value in (None, ""):
+		return default
+	try:
+		n = int(value)
+	except (TypeError, ValueError) as exc:
+		raise TremolValidationError(f"{label} must be an integer.") from exc
+	if not lo <= n <= hi:
+		raise TremolValidationError(f"{label} must be between {lo} and {hi}.")
+	return n
+
+
+def _read_capped(response) -> str:
+	chunks: list[bytes] = []
+	total = 0
+	for chunk in response.iter_content(chunk_size=8192):
+		if not chunk:
+			continue
+		total += len(chunk)
+		if total > MAX_RESPONSE_BYTES:
+			raise TremolProtocolError("Lab Server response exceeded the maximum allowed size.")
+		chunks.append(chunk)
+	return b"".join(chunks).decode("utf-8", errors="replace")
 
 
 def device_reference(value: str | None) -> str:
@@ -40,7 +68,7 @@ def device_reference(value: str | None) -> str:
 	return _REFERENCE_ALLOWED.sub("", value or "")[:15]
 
 
-@dataclass
+@dataclass(repr=False)
 class DeviceConfig:
 	name: str
 	company: str | None
@@ -52,6 +80,13 @@ class DeviceConfig:
 	connection_timeout: int = DEFAULT_TIMEOUTS[0]
 	response_timeout: int = DEFAULT_TIMEOUTS[1]
 	enabled: bool = True
+
+	def __repr__(self) -> str:
+		return (
+			f"DeviceConfig(name={self.name!r}, company={self.company!r}, "
+			f"device_ip={self.device_ip!r}, device_port={self.device_port!r}, "
+			f"device_password='***', lab_server_url={self.lab_server_url!r})"
+		)
 
 	@classmethod
 	def from_values(
@@ -69,19 +104,28 @@ class DeviceConfig:
 		enabled: bool = True,
 	) -> "DeviceConfig":
 		"""Build a config from form values, falling back to code defaults."""
+		url = validate_safe_url(lab_server_url or settings_module.DEFAULT_LAB_SERVER_URL)
 		return cls(
 			name=name or "",
 			company=company,
 			device_ip=device_ip,
-			device_port=int(device_port or 0),
+			device_port=_bounded_int(device_port, 0, lo=0, hi=65535, label="Device port"),
 			device_password=device_password or None,
-			lab_server_url=lab_server_url or settings_module.DEFAULT_LAB_SERVER_URL,
+			lab_server_url=url,
 			cu_serial_number=cu_serial_number or None,
-			connection_timeout=int(
-				connection_timeout or settings_module.DEFAULT_CONNECTION_TIMEOUT
+			connection_timeout=_bounded_int(
+				connection_timeout,
+				settings_module.DEFAULT_CONNECTION_TIMEOUT,
+				lo=1,
+				hi=MAX_TIMEOUT,
+				label="Connection timeout",
 			),
-			response_timeout=int(
-				response_timeout or settings_module.DEFAULT_RESPONSE_TIMEOUT
+			response_timeout=_bounded_int(
+				response_timeout,
+				settings_module.DEFAULT_RESPONSE_TIMEOUT,
+				lo=1,
+				hi=MAX_TIMEOUT,
+				label="Response timeout",
 			),
 			enabled=bool(enabled),
 		)
@@ -110,7 +154,7 @@ class DeviceConfig:
 
 def _mask_url(url: str) -> str:
 	"""Return a URL safe for logging (sensitive argument values masked)."""
-	return re.sub(r"(password=)[^,)]*", r"\1***", url, flags=re.IGNORECASE)
+	return re.sub(r"((?:device_)?password=)[^,)&]*", r"\1***", url, flags=re.IGNORECASE)
 
 
 @dataclass
@@ -156,8 +200,11 @@ class TremolClient:
 
 		url = self.config.lab_server_url.rstrip("/") + "/"
 		try:
-			response = self.session.get(url, timeout=self.config.timeout())
-			text = response.text or ""
+			response = self.session.get(url, timeout=self.config.timeout(), stream=True, allow_redirects=False)
+			try:
+				text = _read_capped(response)
+			finally:
+				response.close()
 		except requests.exceptions.RequestException:
 			self._capabilities = set()
 			self._capabilities_verified = False
@@ -185,7 +232,7 @@ class TremolClient:
 		url = protocol.build_url(self.config.lab_server_url, command, params or {})
 		self.last_request_url = _mask_url(url)
 		try:
-			response = self.session.get(url, timeout=self.config.timeout())
+			response = self.session.get(url, timeout=self.config.timeout(), stream=True, allow_redirects=False)
 		except requests.exceptions.ConnectTimeout as exc:
 			raise TremolConnectionError(
 				f"Timed out connecting to the Tremol Lab Server at {self.config.lab_server_url}. "
@@ -204,13 +251,19 @@ class TremolClient:
 		except requests.exceptions.RequestException as exc:
 			raise TremolProtocolError(f"Failed to communicate with the Tremol Lab Server: {exc}") from exc
 
-		if response.status_code >= 500:
-			raise TremolProtocolError(f"Lab Server returned HTTP {response.status_code}.")
-		if response.status_code >= 400:
-			raise TremolProtocolError(f"Lab Server rejected the request (HTTP {response.status_code}).")
+		try:
+			if response.status_code >= 500:
+				raise TremolProtocolError(f"Lab Server returned HTTP {response.status_code}.")
+			if response.status_code >= 400:
+				raise TremolProtocolError(f"Lab Server rejected the request (HTTP {response.status_code}).")
+			if 300 <= response.status_code < 400:
+				raise TremolProtocolError("Lab Server returned an unexpected redirect.")
+			raw_text = _read_capped(response)
+		finally:
+			response.close()
 
-		self.last_response_raw = response.text
-		parsed = protocol.parse_response(response.text)
+		self.last_response_raw = raw_text
+		parsed = protocol.parse_response(raw_text)
 		if (
 			operation == "open_invoice_customer"
 			and not parsed.ok

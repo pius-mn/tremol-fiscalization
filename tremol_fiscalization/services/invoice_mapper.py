@@ -248,29 +248,35 @@ def _item_tax_account(row) -> str | None:
 	return _template_account(template)
 
 
-def _template_rate(template: str) -> Decimal | None:
+_template_cache: dict[str, list[dict]] = {}
+
+
+def _template_taxes(template: str) -> list[dict]:
+	if template in _template_cache:
+		return _template_cache[template]
 	try:
-		if not frappe.db.exists("Item Tax Template", template):
-			return None
+		if not template or not frappe.db.exists("Item Tax Template", template):
+			_template_cache[template] = []
+			return []
 		doc = frappe.get_doc("Item Tax Template", template)
-		for tax in doc.get("taxes") or []:
-			if tax.get("tax_rate") not in (None, ""):
-				return to_decimal(tax.get("tax_rate"))
+		taxes = [dict(t) for t in (doc.get("taxes") or [])]
 	except Exception:
-		return None
+		taxes = []
+	_template_cache[template] = taxes
+	return taxes
+
+
+def _template_rate(template: str) -> Decimal | None:
+	for tax in _template_taxes(template):
+		if tax.get("tax_rate") not in (None, ""):
+			return to_decimal(tax.get("tax_rate"))
 	return None
 
 
 def _template_account(template: str) -> str | None:
-	try:
-		if not frappe.db.exists("Item Tax Template", template):
-			return None
-		doc = frappe.get_doc("Item Tax Template", template)
-		for tax in doc.get("taxes") or []:
-			if tax.get("tax_type"):
-				return tax.get("tax_type")
-	except Exception:
-		return None
+	for tax in _template_taxes(template):
+		if tax.get("tax_type"):
+			return tax.get("tax_type")
 	return None
 
 
